@@ -73,10 +73,10 @@ unix {
 QMAKE_POST_LINK += $$copyToDir( C_SglxApi.h SglxApi.h SglxCppClient.h SglxCppClient.cpp, $${DESTDIR} )
 QMAKE_POST_LINK += strip --strip-unneeded $${DESTDIR}/$${TARGET}.dll
 
-QMAKE_TARGET_COMPANY = Bill Karsh
+QMAKE_TARGET_COMPANY = Bill Karsh Consulting
 QMAKE_TARGET_PRODUCT = SglxApi
 QMAKE_TARGET_DESCRIPTION = SpikeGLX Com Link
-QMAKE_TARGET_COPYRIGHT = (c) 2025, Bill Karsh, All rights reserved
-VERSION = 1.6.2
+QMAKE_TARGET_COPYRIGHT = (c) 2026, Bill Karsh, All rights reserved
+VERSION = 1.7.0
 
 
