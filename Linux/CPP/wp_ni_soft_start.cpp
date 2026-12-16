@@ -19,21 +19,17 @@ void wp_ni_soft_start()
 
     if( sglx_connect( hSglx, addr, port ) ) {
 
-        // Load the wave plan, select infinite looping
+        // Load the wave plan, select software triggering, infinite looping
+        const char  *out_chan  = "PXI1Slot6_2/ao0";
         const char  *wave_name = "jwave";
-        const char  *outChan   = "PXI1Slot6_2/ao0";
-        bool        looping    = true;
-        if( !sglx_ni_wave_load( hSglx, outChan, wave_name, looping ) )
-            goto error;
-
-        // Select software triggering
-        const char  *trigTerm = "software";
-        if( !sglx_ni_wave_arm( hSglx, outChan, trigTerm ) )
+        const char  *trig_term = "software";
+        int         trig_mode  = 0;
+        if( !sglx_ni_wave_load_arm( hSglx, out_chan, wave_name, trig_term, trig_mode ) )
             goto error;
 
         // Start playback now
         bool    start = true;
-        if( !sglx_ni_wave_startstop( hSglx, outChan, start ) )
+        if( !sglx_ni_wave_startstop( hSglx, out_chan, start ) )
             goto error;
 
         // This section demonstrates a method to capture your
@@ -52,7 +48,7 @@ void wp_ni_soft_start()
 
         // Stop playback
         start = false;
-        if( !sglx_ni_wave_startstop( hSglx, outChan, start ) )
+        if( !sglx_ni_wave_startstop( hSglx, out_chan, start ) )
             goto error;
     }
     else {

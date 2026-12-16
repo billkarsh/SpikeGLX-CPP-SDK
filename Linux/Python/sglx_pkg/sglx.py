@@ -471,12 +471,18 @@ c_sglx_ni_DO_set.restype = c_bool
 c_sglx_ni_DO_set.argtypes = [c_void_p, c_char_p, c_uint]
 
 # General sequence:
-# 1. NI_Wave_Load      : Load wave from SpikeGLX/_Waves folder.
-# 2. NI_Wave_Arm       : Set triggering parameters.
-# 3. NI_Wave_StartStop : Start if software trigger, stop when done.
+# 1. NI_Wave_Load_Arm  : Load wave from SpikeGLX/_Waves folder;
+#                      : set triggering parameters.
+# 2. NI_Wave_StartStop : Start if software trigger, stop when done.
 #
-# Set trigger method.
-# - trigTerm is a string naming any trigger-capable terminal on your
+# - out_chan is a string naming any wave-capable analog output
+#   channel on your device, e.g., 'dev1/ao1'.
+#
+# Load a wave descriptor already placed in SpikeGLX/_Waves.
+# - wave_name is a bare name like 'mywave'; no path; no extension.
+#
+# Set trigger method {hardware or software}.
+# - trig_term is a string naming any trigger-capable terminal on your
 #   device, e.g., '/dev1/pfi2'. NI-DAQ requires names of terminals to
 #   start with a '/' character. This is indeed different than channel
 #   names which do not start with a slash.
@@ -484,51 +490,43 @@ c_sglx_ni_DO_set.argtypes = [c_void_p, c_char_p, c_uint]
 #       receiving a rising edge at that terminal.
 #   (2) Give any string that does NOT start with a '/' to trigger
 #       playback via the NI_Wave_StartStop command.
-# - Multiple trigger events can NOT be given. For each trigger
-#   event after the first, you must first call NI_Wave_StartStop
-#   AND NI_Wave_Arm to stop and then rearm the task.
 #
-# outChan is a string naming any wave-capable analog output
-# channel on your device, e.g., 'dev1/ao1'.
-# ok = c_sglx_ni_wave_arm( hSglx, outChan, trigTerm )
+# Set trigger mode {0=loop, 1=one-shot, 2=hardware retrigger}.
+# - If trig_mode = 0 a single triggering event will play the wave repeatedly
+#       in a loop. Call NI_Wave_StartStop( 0 ) to reset. Restart playback
+#       using NI_Wave_StartStop( 1 ); send another trigger to the terminal
+#       if using hardware triggers.
+# - If trig_mode = 1 a triggering event will play the wave once only. Call
+#       NI_Wave_StartStop( 0 ) to reset. Restart playback using
+#       NI_Wave_StartStop( 1 ); send another trigger to the terminal
+#       if using hardware triggers.
+# - If trig_mode = 2 each hardware trigger event will play the wave once.
+#       Restart playback by sending a new trigger AFTER previous play is
+#       completed. No intervening calls to NI_Wave_StartStop are needed.
 #
-c_sglx_ni_wave_arm = sglx.c_sglx_ni_wave_arm
-c_sglx_ni_wave_arm.restype = c_bool
-c_sglx_ni_wave_arm.argtypes = [c_void_p, c_char_p, c_char_p]
+# ok = c_sglx_ni_wave_load_arm( hSglx, out_chan, wave_name, trig_term, trig_mode )
+#
+c_sglx_ni_wave_load_arm = sglx.c_sglx_ni_wave_load_arm
+c_sglx_ni_wave_load_arm.restype = c_bool
+c_sglx_ni_wave_load_arm.argtypes = [c_void_p, c_char_p, c_char_p, c_char_p, c_int]
 
 # General sequence:
-# 1. NI_Wave_Load      : Load wave from SpikeGLX/_Waves folder.
-# 2. NI_Wave_Arm       : Set triggering parameters.
-# 3. NI_Wave_StartStop : Start if software trigger, stop when done.
+# 1. NI_Wave_Load_Arm  : Load wave from SpikeGLX/_Waves folder;
+#                      : set triggering parameters.
+# 2. NI_Wave_StartStop : Start if software trigger, stop when done.
 #
-# Load a wave descriptor already placed in SpikeGLX/_Waves.
-# - Pass 'mywavename' to this function; no path; no extension.
-# - The playback loop_modes are: {True=loop until stopped, False=once only}.
-#
-# outChan is a string naming any wave-capable analog output
-# channel on your device, e.g., 'dev1/ao1'.
-# ok = c_sglx_ni_wave_load( hSglx, outChan, wave, loop )
-#
-c_sglx_ni_wave_load = sglx.c_sglx_ni_wave_load
-c_sglx_ni_wave_load.restype = c_bool
-c_sglx_ni_wave_load.argtypes = [c_void_p, c_char_p, c_char_p, c_bool]
-
-# General sequence:
-# 1. NI_Wave_Load      : Load wave from SpikeGLX/_Waves folder.
-# 2. NI_Wave_Arm       : Set triggering parameters.
-# 3. NI_Wave_StartStop : Start if software trigger, stop when done.
+# - out_chan is a string naming any wave-capable analog output
+#   channel on your device, e.g., 'dev1/ao1'.
 #
 # Start (optionally) or stop wave playback.
-# - If you selected software triggering with NI_Wave_Arm,
-#   then set start_bool=True to start playback.
-# - In all cases, set start_bool=False to stop playback.
+# - If you selected software triggering with NI_Wave_Load_Arm,
+#   then set start=1 to start playback.
+# - In all cases, set start=0 to stop playback.
 # - It is best to stop playback before changing wave parameters.
-# - After playback or if looping mode is interrupted, the voltage
+# - After playback or if playback is interrupted, the voltage
 #   remains at the last output level.
 #
-# outChan is a string naming any wave-capable analog output
-# channel on your device, e.g., 'dev1/ao1'.
-# ok = c_sglx_ni_wave_startstop( hSglx, outChan, start )
+# ok = c_sglx_ni_wave_startstop( hSglx, out_chan, start )
 #
 c_sglx_ni_wave_startstop = sglx.c_sglx_ni_wave_startstop
 c_sglx_ni_wave_startstop.restype = c_bool

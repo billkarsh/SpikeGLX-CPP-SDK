@@ -22,23 +22,18 @@ namespace WavePlay_namespace {
 
             if (ok == 1)
             {
-                // Load the wave plan, select infinite looping
+                // Load the wave plan, select software triggering, infinite looping
+                string out_chan  = "PXI1Slot6_2/ao0";
                 string wave_name = "jwave";
-                string outChan   = "PXI1Slot6_2/ao0";
-                int    looping   = 1;
-                ok = C_Sglx.c_sglx_ni_wave_load(hSglx, outChan, wave_name, looping);
-                if (ok == 0)
-                    goto error;
-
-                // Select software triggering
-                string trigTerm = "software";
-                ok = C_Sglx.c_sglx_ni_wave_arm(hSglx, outChan, trigTerm);
+                string trig_term = "software";
+                int    trig_mode = 0;
+                ok = C_Sglx.c_sglx_ni_wave_load_arm(hSglx, out_chan, wave_name, trig_term, trig_mode);
                 if (ok == 0)
                     goto error;
 
                 // Start playback now
                 int start = 1;
-                ok = C_Sglx.c_sglx_ni_wave_startstop(hSglx, outChan, start);
+                ok = C_Sglx.c_sglx_ni_wave_startstop(hSglx, out_chan, start);
                 if (ok == 0)
                     goto error;
 
@@ -58,7 +53,7 @@ namespace WavePlay_namespace {
 
                 // Stop playback
                 start = 0;
-                ok = C_Sglx.c_sglx_ni_wave_startstop(hSglx, outChan, start);
+                ok = C_Sglx.c_sglx_ni_wave_startstop(hSglx, out_chan, start);
             }
 
 error:

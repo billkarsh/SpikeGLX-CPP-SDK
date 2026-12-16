@@ -18,40 +18,36 @@ def wp_ni_soft_start():
     ok    = sglx.c_sglx_connect( hSglx, sglx_addr.encode(), sglx_port )
 
     if ok:
-        # Load the wave plan, select infinite looping
+        # Load the wave plan, select software triggering, infinite looping
+        out_chan  = 'PXI1Slot6_2/ao0'
         wave_name = 'jwave'
-        outChan   = 'PXI1Slot6_2/ao0'
-        looping   = True
-        ok = sglx.c_sglx_ni_wave_load( hSglx, outChan.encode(), wave_name.encode(), looping )
+        trig_term = 'software'
+        trig_mode = 0
+        ok = sglx.c_sglx_ni_wave_load_arm( hSglx, out_chan.encode(), wave_name.encode(), trig_term.encode(), trig_mode )
 
         if ok:
-            # Select software triggering
-            trigTerm = 'software'
-            ok = sglx.c_sglx_ni_wave_arm( hSglx, outChan.encode(), trigTerm.encode() )
+            # Start playback now
+            start = True
+            ok = sglx.c_sglx_ni_wave_startstop( hSglx, out_chan.encode(), start )
 
             if ok:
-                # Start playback now
-                start = True
-                ok = sglx.c_sglx_ni_wave_startstop( hSglx, outChan.encode(), start )
+                # This section demonstrates a method to capture your
+                # wave plan in action. The best sleep parameters will
+                # depend upon the duration of your wave plan and how
+                # fast your SpikeGLX graphs are sweeping
+                #
+                # Let this play for 1 second
+                # Then sleep the SpikeGLX Graphs Window for 2 seconds
+                # Then resume Graphs for 5 seconds
+                time.sleep( 1.0 )
+                sglx.c_sglx_pause_graphs( hSglx, True )
+                time.sleep( 2.0 )
+                sglx.c_sglx_pause_graphs( hSglx, False )
+                time.sleep( 5.0 )
 
-                if ok:
-                    # This section demonstrates a method to capture your
-                    # wave plan in action. The best sleep parameters will
-                    # depend upon the duration of your wave plan and how
-                    # fast your SpikeGLX graphs are sweeping
-                    #
-                    # Let this play for 1 second
-                    # Then sleep the SpikeGLX Graphs Window for 2 seconds
-                    # Then resume Graphs for 5 seconds
-                    time.sleep( 1.0 )
-                    sglx.c_sglx_pause_graphs( hSglx, True )
-                    time.sleep( 2.0 )
-                    sglx.c_sglx_pause_graphs( hSglx, False )
-                    time.sleep( 5.0 )
-
-                    # Stop playback
-                    start = False
-                    ok = sglx.c_sglx_ni_wave_startstop( hSglx, outChan.encode(), start )
+                # Stop playback
+                start = False
+                ok = sglx.c_sglx_ni_wave_startstop( hSglx, out_chan.encode(), start )
 
     if not ok:
         print( "error [{}]\n".format( sglx.c_sglx_getError( hSglx ) ) )

@@ -817,39 +817,25 @@ SGLX_EXPORT bool SGLX_CALL sglx_ni_DO_set(
 }
 
 
-SGLX_EXPORT bool SGLX_CALL sglx_ni_wave_arm(
+SGLX_EXPORT bool SGLX_CALL sglx_ni_wave_load_arm(
     void                *hSglx,
-    const std::string   &outChan,
-    const std::string   &trigTerm )
+    const std::string   &out_chan,
+    const std::string   &wave_name,
+    const std::string   &trig_term,
+    int                 trig_mode )
 {
     Comm    C;
+    char    smode[32];
+    sprintf( smode, " %d", trig_mode );
 
     try {
-        return C.doCommand( HS, string("NIWVARM ")
-                + HS->cpp_get_str(outChan)
+        return C.doCommand( HS, string("NIWVLOADARM ")
+                + HS->cpp_get_str(out_chan)
                 + string(" ")
-                + HS->cpp_get_str(trigTerm) );
-    }
-    CATCH()
-}
-
-
-SGLX_EXPORT bool SGLX_CALL sglx_ni_wave_load(
-    void                *hSglx,
-    const std::string   &outChan,
-    const std::string   &wave,
-    bool                loop )
-{
-    Comm    C;
-    char    sloop[32];
-    sprintf( sloop, " %d", loop );
-
-    try {
-        return C.doCommand( HS, string("NIWVLOAD ")
-                + HS->cpp_get_str(outChan)
+                + HS->cpp_get_str(wave_name)
                 + string(" ")
-                + HS->cpp_get_str(wave)
-                + sloop );
+                + HS->cpp_get_str(trig_term)
+                + smode );
     }
     CATCH()
 }
@@ -857,7 +843,7 @@ SGLX_EXPORT bool SGLX_CALL sglx_ni_wave_load(
 
 SGLX_EXPORT bool SGLX_CALL sglx_ni_wave_startstop(
     void                *hSglx,
-    const std::string   &outChan,
+    const std::string   &out_chan,
     bool                start )
 {
     Comm    C;
@@ -865,7 +851,7 @@ SGLX_EXPORT bool SGLX_CALL sglx_ni_wave_startstop(
     sprintf( sstart, " %d", start );
 
     try {
-        return C.doCommand( HS, string("NIWVSTSP ") + HS->cpp_get_str(outChan) + sstart );
+        return C.doCommand( HS, string("NIWVSTSP ") + HS->cpp_get_str(out_chan) + sstart );
     }
     CATCH()
 }

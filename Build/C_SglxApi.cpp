@@ -576,31 +576,23 @@ SGLX_EXPORT bool SGLX_CALL c_sglx_ni_DO_set(
 }
 
 
-SGLX_EXPORT bool SGLX_CALL c_sglx_ni_wave_arm(
+SGLX_EXPORT bool SGLX_CALL c_sglx_ni_wave_load_arm(
     void        *hSglx,
-    const char  *outChan,
-    const char  *trigTerm )
+    const char  *out_chan,
+    const char  *wave_name,
+    const char  *trig_term,
+    int         trig_mode )
 {
-    return sglx_ni_wave_arm( hSglx, outChan, trigTerm );
-}
-
-
-SGLX_EXPORT bool SGLX_CALL c_sglx_ni_wave_load(
-    void        *hSglx,
-    const char  *outChan,
-    const char  *wave,
-    bool        loop )
-{
-    return sglx_ni_wave_load( hSglx, outChan, wave, loop );
+    return sglx_ni_wave_load_arm( hSglx, out_chan, wave_name, trig_term, trig_mode );
 }
 
 
 SGLX_EXPORT bool SGLX_CALL c_sglx_ni_wave_startstop(
     void        *hSglx,
-    const char  *outChan,
+    const char  *out_chan,
     bool        start )
 {
-    return sglx_ni_wave_startstop( hSglx, outChan, start );
+    return sglx_ni_wave_startstop( hSglx, out_chan, start );
 }
 
 

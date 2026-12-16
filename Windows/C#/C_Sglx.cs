@@ -460,12 +460,18 @@ namespace C_Sglx_namespace
         public static extern int c_sglx_ni_DO_set(IntPtr hSglx, [MarshalAs(UnmanagedType.LPStr)] string channels, uint bits);
 
 // General sequence:
-// 1. NI_Wave_Load      : Load wave from SpikeGLX/_Waves folder.
-// 2. NI_Wave_Arm       : Set triggering parameters.
-// 3. NI_Wave_StartStop : Start if software trigger, stop when done.
+// 1. NI_Wave_Load_Arm  : Load wave from SpikeGLX/_Waves folder;
+//                      : set triggering parameters.
+// 2. NI_Wave_StartStop : Start if software trigger, stop when done.
 //
-// Set trigger method.
-// - trigTerm is a string naming any trigger-capable terminal on your
+// - out_chan is a string naming any wave-capable analog output
+//   channel on your device, e.g., 'dev1/ao1'.
+//
+// Load a wave descriptor already placed in SpikeGLX/_Waves.
+// - wave_name is a bare name like 'mywave'; no path; no extension.
+//
+// Set trigger method {hardware or software}.
+// - trig_term is a string naming any trigger-capable terminal on your
 //   device, e.g., '/dev1/pfi2'. NI-DAQ requires names of terminals to
 //   start with a '/' character. This is indeed different than channel
 //   names which do not start with a slash.
@@ -473,49 +479,41 @@ namespace C_Sglx_namespace
 //       receiving a rising edge at that terminal.
 //   (2) Give any string that does NOT start with a '/' to trigger
 //       playback via the NI_Wave_StartStop command.
-// - Multiple trigger events can NOT be given. For each trigger
-//   event after the first, you must first call NI_Wave_StartStop
-//   AND NI_Wave_Arm to stop and then rearm the task.
 //
-// outChan is a string naming any wave-capable analog output
-// channel on your device, e.g., 'dev1/ao1'.
-//
-        [DllImport("SglxApi.dll", CharSet = CharSet.Ansi, CallingConvention = CallingConvention.StdCall, SetLastError = true)]
-        public static extern int c_sglx_ni_wave_arm(IntPtr hSglx, [MarshalAs(UnmanagedType.LPStr)] string outChan, [MarshalAs(UnmanagedType.LPStr)] string trigTerm);
-
-// General sequence:
-// 1. NI_Wave_Load      : Load wave from SpikeGLX/_Waves folder.
-// 2. NI_Wave_Arm       : Set triggering parameters.
-// 3. NI_Wave_StartStop : Start if software trigger, stop when done.
-//
-// Load a wave descriptor already placed in SpikeGLX/_Waves.
-// - Pass 'mywavename' to this function; no path; no extension.
-// - The playback loop_modes are: {1=loop until stopped, 0=once only}.
-//
-// outChan is a string naming any wave-capable analog output
-// channel on your device, e.g., 'dev1/ao1'.
+// Set trigger mode {0=loop, 1=one-shot, 2=hardware retrigger}.
+// - If trig_mode = 0 a single triggering event will play the wave repeatedly
+//       in a loop. Call NI_Wave_StartStop( 0 ) to reset. Restart playback
+//       using NI_Wave_StartStop( 1 ); send another trigger to the terminal
+//       if using hardware triggers.
+// - If trig_mode = 1 a triggering event will play the wave once only. Call
+//       NI_Wave_StartStop( 0 ) to reset. Restart playback using
+//       NI_Wave_StartStop( 1 ); send another trigger to the terminal
+//       if using hardware triggers.
+// - If trig_mode = 2 each hardware trigger event will play the wave once.
+//       Restart playback by sending a new trigger AFTER previous play is
+//       completed. No intervening calls to NI_Wave_StartStop are needed.
 //
         [DllImport("SglxApi.dll", CharSet = CharSet.Ansi, CallingConvention = CallingConvention.StdCall, SetLastError = true)]
-        public static extern int c_sglx_ni_wave_load(IntPtr hSglx, [MarshalAs(UnmanagedType.LPStr)] string outChan, [MarshalAs(UnmanagedType.LPStr)] string wave, int loop);
+        public static extern int c_sglx_ni_wave_load_arm(IntPtr hSglx, [MarshalAs(UnmanagedType.LPStr)] string out_chan, [MarshalAs(UnmanagedType.LPStr)] string wave_name, [MarshalAs(UnmanagedType.LPStr)] string trig_term, int trig_mode);
 
 // General sequence:
-// 1. NI_Wave_Load      : Load wave from SpikeGLX/_Waves folder.
-// 2. NI_Wave_Arm       : Set triggering parameters.
-// 3. NI_Wave_StartStop : Start if software trigger, stop when done.
+// 1. NI_Wave_Load_Arm  : Load wave from SpikeGLX/_Waves folder;
+//                      : set triggering parameters.
+// 2. NI_Wave_StartStop : Start if software trigger, stop when done.
+//
+// - out_chan is a string naming any wave-capable analog output
+//   channel on your device, e.g., 'dev1/ao1'.
 //
 // Start (optionally) or stop wave playback.
-// - If you selected software triggering with NI_Wave_Arm,
-//   then set start_bool=1 to start playback.
-// - In all cases, set start_bool=0 to stop playback.
+// - If you selected software triggering with NI_Wave_Load_Arm,
+//   then set start=1 to start playback.
+// - In all cases, set start=0 to stop playback.
 // - It is best to stop playback before changing wave parameters.
-// - After playback or if looping mode is interrupted, the voltage
+// - After playback or if playback is interrupted, the voltage
 //   remains at the last output level.
 //
-// outChan is a string naming any wave-capable analog output
-// channel on your device, e.g., 'dev1/ao1'.
-//
         [DllImport("SglxApi.dll", CharSet = CharSet.Ansi, CallingConvention = CallingConvention.StdCall, SetLastError = true)]
-        public static extern int c_sglx_ni_wave_startstop(IntPtr hSglx, [MarshalAs(UnmanagedType.LPStr)] string outChan, int start);
+        public static extern int c_sglx_ni_wave_startstop(IntPtr hSglx, [MarshalAs(UnmanagedType.LPStr)] string out_chan, int start);
 
 // Set one or more OneBox AO (DAC) channel voltages.
 // - chn_vlt is a string with format: (chan,volts)...(chan,volts)

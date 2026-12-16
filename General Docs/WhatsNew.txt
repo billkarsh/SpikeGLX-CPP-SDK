@@ -1,4 +1,12 @@
 ==============
+AS OF 202611121
+==============
+
+- Remove NI_Wave_Arm.
+- Remove NI_Wave_Load.
+- Add NI_Wave_Load_Arm.
+
+==============
 AS OF 20260901
 ==============
 
